@@ -58,7 +58,7 @@ Arch Linux + KDE Plasma 의 **부팅부터 바탕화면까지** 블루 아카이
 
 ## AI 에이전트로 쓰기
 
-Claude Code 를 이 폴더에서 실행하고 평소 말로 요청하면 됩니다. 예: "GRUB 메뉴를 왼쪽으로 옮기고 미리보기 보여줘"
+Claude Code 를 이 폴더에서 실행하고 평소 말로 요청하면 됩니다. 예: "GRUB 강조색을 분홍으로 바꾸고 미리보기 보여줘"
 
 - [ba-theme-setup](skills/ba-theme-setup/SKILL.md): 설치, 적용, 문제 해결, 복구 절차
 - [ba-theme-customize](skills/ba-theme-customize/SKILL.md): 원하는 디자인을 묻고 설정값으로 옮기는 법

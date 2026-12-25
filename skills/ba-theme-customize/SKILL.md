@@ -35,7 +35,7 @@ description: ba-arch-theme 의 디자인을 사용자 취향에 맞추는 방법
 
 | 사용자의 말 | 바꿀 항목 |
 |---|---|
-| 메뉴가 캐릭터를 가려요 | `grub.panel_x`, `grub.panel_y`, `grub.panel_w` 또는 `grub.focus_x` |
+| 메뉴가 캐릭터를 가려요 | `grub.panel_x` 를 캐릭터 **반대쪽**으로. 캐릭터가 왼쪽이면 큰 값(1010), 오른쪽이면 작은 값(80). 모자라면 `grub.panel_w` 를 줄인다 |
 | 배경이 더 잘 보이게 | `grub.panel_opacity` 를 낮추되 글자가 읽히는지 확인 |
 | 얼굴이 잘려요 | 해당 화면의 `focus_x`, `focus_y` (0 = 왼쪽/위, 100 = 오른쪽/아래) |
 | 부팅 화면이 너무 어두워요 | `boot.brightness` 올리기, `boot.shade` 내리기 |
@@ -47,8 +47,14 @@ description: ba-arch-theme 의 디자인을 사용자 취향에 맞추는 방법
 | 부팅 대기가 길어요 | `grub.timeout` (최소 1초) |
 | 영어로 / 한국어로 | 각 화면의 문구 항목 + `sddm.date_locale` |
 
+### 좌표 읽는 법
+
+- `*_x`, `*_y`, `panel_w`, `panel_h` 는 해상도와 상관없이 **1920x1080 기준 픽셀**이고 원점은 왼쪽 위다. x 가 커지면 오른쪽, y 가 커지면 아래로 간다.
+- `grub.panel_x` 는 패널의 **왼쪽 변** 위치다. 너비 840 이면 80 은 왼쪽 끝, 540 은 가운데, 1010 은 오른쪽(기본값)이다. 화면 밖으로 나가는 값은 자동으로 안쪽에 맞춰진다.
+- 캐릭터 위치는 짐작하지 말고 `./ba-theme preview grub` 이미지를 열어 확인한 뒤 방향을 정한다. 프리셋 아로나는 왼쪽에 있다.
+
 ```bash
-./ba-theme set grub.accent=#ff5c96 grub.panel_x=80 'grub.title=MY ARCH'
+./ba-theme set grub.accent=#ff5c96 grub.panel_x=1010 'grub.title=MY ARCH'
 ./ba-theme preview grub
 ```
 
