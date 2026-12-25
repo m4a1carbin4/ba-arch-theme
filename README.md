@@ -11,7 +11,19 @@ Arch Linux + KDE Plasma 의 **부팅부터 바탕화면까지** 블루 아카이
 | 데스크톱 | 바탕화면, 잠금화면, 유저 아이콘, 로그인 직후 스플래시 |
 | 한글 입력 (별도) | Fcitx5 + 오른쪽 Alt 한/영 |
 
-> 비공식 팬 프로젝트이며 NEXON, NEXON Games 와 관련이 없습니다. **이미지는 이 저장소에 들어 있지 않습니다.**
+> 비공식 팬 프로젝트이며 NEXON, NEXON Games 와 관련이 없습니다. 아래 스크린샷을 빼면 **이미지는 이 저장소에 들어 있지 않습니다.** 직접 받아서 올려야 합니다.
+
+## 스크린샷
+
+| GRUB | 부팅 |
+|---|---|
+| ![아로나 배경 위에 반투명 메뉴 패널이 있는 GRUB 화면](docs/screenshots/grub.jpg) | ![게임개발부 캐릭터가 차례로 뛰고 로딩바가 차는 부팅 화면](docs/screenshots/boot.webp) |
+| **로그인 시작 화면** | **로그인 카드** (비밀번호가 틀렸을 때) |
+| ![시계와 PRESS ANY KEY TO START 문구가 있는 화면](docs/screenshots/sddm.jpg) | ![아바타와 비밀번호 칸이 있는 로그인 카드](docs/screenshots/login.jpg) |
+| **종료 / 재시작** | **설정 웹 UI** |
+| ![Good work today, Sensei! 문구가 있는 종료 화면](docs/screenshots/shutdown.webp) | ![굿즈 ZIP 과 이미지를 올리는 설정 화면](docs/screenshots/web-ui.jpg) |
+
+<sub>웹 UI 를 제외한 화면은 `./ba-theme preview` 로 만든 미리보기라 실제와 조금 다를 수 있습니다. 스크린샷 속 이미지 저작자: **BlueArchive** (© NEXON Korea Corp. & NEXON Games Co., Ltd.), 비영리, 동일 조건 변경 허락. [NOTICE.md](NOTICE.md)</sub>
 
 ## 필요한 환경
 
@@ -35,11 +47,24 @@ Arch Linux + KDE Plasma 의 **부팅부터 바탕화면까지** 블루 아카이
 ./ba-theme import ~/Downloads/*.zip            # 굿즈 ZIP 가져오기
 ./ba-theme image grub_bg ~/Pictures/my.png     # 이미지 한 장만 바꾸기
 ./ba-theme status                              # 빠진 이미지 확인
+./ba-theme fields grub                         # 바꿀 수 있는 항목과 범위
+./ba-theme set grub.accent=#ff5c96 boot.hop=10 # 값 바꾸기
+./ba-theme preview                             # 미리보기 이미지 저장
 ./ba-theme apply --dry-run                     # 바뀔 설정 파일만 보기
 ./ba-theme apply --components grub,sddm        # 일부만 적용
 ./ba-theme uninstall                           # 설치 전 설정으로 복원
 ./scripts/setup-korean-input.sh                # 한글 입력 (선택)
 ```
+
+## AI 에이전트로 쓰기
+
+Claude Code 를 이 폴더에서 실행하고 평소 말로 요청하면 됩니다. 예: "GRUB 메뉴를 왼쪽으로 옮기고 미리보기 보여줘"
+
+- [ba-theme-setup](skills/ba-theme-setup/SKILL.md): 설치, 적용, 문제 해결, 복구 절차
+- [ba-theme-customize](skills/ba-theme-customize/SKILL.md): 원하는 디자인을 묻고 설정값으로 옮기는 법
+- [ba-theme-agent-workflow](skills/ba-theme-agent-workflow/SKILL.md): 에이전트가 스스로 수정, 검증, 적용하는 순서와 안전 규칙
+
+요청 예시와 다른 에이전트에서 쓰는 법은 [skills/README.md](skills/README.md) 에 있습니다.
 
 ## 안전장치
 
@@ -61,6 +86,8 @@ batheme/desktop.py     KDE 사용자 설정 (root 불필요)
 system/apply.py        시스템 적용, 복구, 제거 (root, 표준 라이브러리만 사용)
 themes/                GRUB, Plymouth, SDDM, 스플래시 템플릿
 scripts/               한글 입력 설정
+skills/                에이전트용 스킬 문서 (.claude/skills 에서 링크)
+docs/screenshots/      README 스크린샷
 tests/                 단위 테스트, QEMU 부팅 테스트
 ```
 

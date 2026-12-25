@@ -26,6 +26,12 @@ class Config(Temp):
         c.save(c.merge(c.load(), {"boot": {"sprite_cuts": "69, 25"}})); self.assertEqual(c.load()["boot"]["sprite_cuts"], "25,69")
 
 
+    def test_assign(self):
+        n = c.assign(c.defaults(), ["grub.timeout=9", "desktop.lock=false", "grub.title=A=B"]); self.assertEqual((n["grub"]["timeout"], n["desktop"]["lock"], n["grub"]["title"]), (9, False, "A=B"))
+        for bad in ("grub.timeout", "grub.timeout=x", "grub.timeout=0", "desktop.lock=yes", "x.y=1"):
+            with self.assertRaises(c.ConfigError, msg=bad): c.assign(c.defaults(), [bad])
+
+
 class Assets(Temp):
     def test_custom_upload_changes_mode(self):
         assets.store("logo", png()); self.assertEqual(c.load()["boot"]["logo_mode"], "as-is")

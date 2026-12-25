@@ -2,6 +2,7 @@ import argparse, subprocess, sys
 from . import config as c
 
 ROOT_PARTS = ("grub", "boot", "sddm")
+PREVIEWS = [n for s in c.SCHEMA for n in s["preview"]]
 
 
 def parts(s):
@@ -23,6 +24,9 @@ def main():
         x = s.add_parser(n, help=h); x.add_argument("--components", default=",".join(c.COMPONENTS)); 
         if n == "build": x.add_argument("--placeholders", action="store_true", help="이미지가 없어도 자리표시로 빌드")
         else: x.add_argument("--dry-run", action="store_true", help="바뀔 설정 파일만 보기")
+    x = s.add_parser("fields", help="설정 항목, 현재값, 허용 범위 보기"); x.add_argument("section", nargs="?", choices=[y["id"] for y in c.SCHEMA])
+    x = s.add_parser("set", help="설정 바꾸기: 항목.이름=값 ..."); x.add_argument("pair", nargs="+")
+    x = s.add_parser("preview", help="미리보기 이미지를 파일로 저장"); x.add_argument("name", nargs="*", help=", ".join(PREVIEWS)); x.add_argument("--out", default=str(c.ROOT / ".cache/preview"))
     s.add_parser("uninstall", help="설치 전 상태로 복원"); s.add_parser("test-sddm", help="빌드된 로그인 화면을 창으로 미리보기")
     a = p.parse_args()
     if a.cmd == "ui": from . import server; server.serve(a.port, not a.no_browser)
@@ -35,6 +39,26 @@ def main():
     elif a.cmd == "status":
         for x in c.SLOTS: print("OK  " if c.slot_path(x["id"]).exists() else "없음", f"{x['id']:10} {x['label']}  [{x['pack']}] {x['member']}")
         print("공식 다운로드:", c.GOODS_URL)
+    elif a.cmd == "fields":
+        cfg = c.load()
+        for sec in c.SCHEMA:
+            if a.section not in (None, sec["id"]): continue
+            for f in sec["fields"]:
+                rule = {"number": lambda: f"{f['min']}~{f['max']}", "text": lambda: f"최대 {f['max']}자", "choice": lambda: " | ".join(f["options"]), "color": lambda: "#rrggbb", "bool": lambda: "true | false", "cuts": lambda: "예: 25,69"}[f["type"]]()
+                v = cfg[sec["id"]][f["key"]]; v = str(v).lower() if isinstance(v, bool) else v
+                print(f"{sec['id']}.{f['key']}={v}    # {f['label']} [{rule}]")
+    elif a.cmd == "set":
+        old, new = c.load(), c.assign(c.load(), a.pair); c.save(new)
+        for k in new:
+            for n in new[k]:
+                if new[k][n] != old[k][n]: print(f"{k}.{n}: {old[k][n]!r} -> {new[k][n]!r}")
+    elif a.cmd == "preview":
+        from pathlib import Path
+        from . import build
+        if set(a.name) - set(PREVIEWS): raise c.ConfigError("미리보기 이름: " + ", ".join(PREVIEWS))
+        out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
+        for n in a.name or PREVIEWS:
+            data, mime = build.preview(n); f = out / f"{n}.{mime.split('/')[1].replace('jpeg', 'jpg')}"; f.write_bytes(data); print(f)
     elif a.cmd == "build": from . import build; print(build.build(components=parts(a.components), allow_missing=a.placeholders))
     elif a.cmd == "apply":
         from . import build, desktop

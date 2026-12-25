@@ -135,3 +135,21 @@ def slot_path(slot):
 
 def missing(components):
     return [s for s in SLOTS if set(s["use"]) & set(components) and not slot_path(s["id"]).exists()]
+
+
+def assign(cfg, pairs):
+    """Apply "section.key=value" strings, converting each value to the field's type."""
+    spec = {f"{s['id']}.{f['key']}": f for s in SCHEMA for f in s["fields"]}
+    patch = {}
+    for p in pairs:
+        name, eq, v = p.partition("=")
+        if not eq or name not in spec: raise ConfigError(f"알 수 없는 항목: {name} (목록: ./ba-theme fields)")
+        t = spec[name]["type"]
+        if t == "number":
+            try: v = float(v)
+            except ValueError: raise ConfigError(f"{name}: 숫자여야 합니다")
+        elif t == "bool":
+            if v not in ("true", "false"): raise ConfigError(f"{name}: true 또는 false")
+            v = v == "true"
+        sec, key = name.split("."); patch.setdefault(sec, {})[key] = v
+    return merge(cfg, patch)
