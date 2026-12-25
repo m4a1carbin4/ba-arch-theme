@@ -82,6 +82,6 @@ tests/                 단위 테스트, QEMU 부팅 테스트
 - 시리얼 콘솔이 켜져 있으면 Plymouth 는 텍스트 모드로 빠집니다 (`plymouth.ignore-serial-consoles`).
 - KWin 은 `kwriteconfig6 --notify` 로 써야 입력기와 키보드 설정을 바로 다시 읽습니다.
 
-## 이미지 저작권
+## 라이선스
 
-[NOTICE.md](NOTICE.md) 를 참고하세요.
+코드는 [MIT](LICENSE) 입니다. 블루 아카이브 이미지에는 MIT 가 적용되지 않으며, 조건은 [NOTICE.md](NOTICE.md) 를 참고하세요.
