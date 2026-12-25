@@ -1,0 +1,117 @@
+// Values above this line are generated from config.json
+sw = Window.GetWidth(); sh = Window.GetHeight();
+ox = Window.GetX(); oy = Window.GetY();
+s = sh / 1080;
+if (sw / 1920 < s) s = sw / 1920;
+mode = Plymouth.GetMode();
+Window.SetBackgroundTopColor(0.03, 0.04, 0.10);
+Window.SetBackgroundBottomColor(0.03, 0.04, 0.10);
+
+fun load(name, k) {
+    local.i = Image(name);
+    return i.Scale(Math.Int(i.GetWidth() * k), Math.Int(i.GetHeight() * k));
+}
+
+// background: cover the screen
+raw = Image("bg.png");
+k = sw / raw.GetWidth();
+if (sh / raw.GetHeight() > k) k = sh / raw.GetHeight();
+bg.image = raw.Scale(Math.Int(raw.GetWidth() * k + 0.5), Math.Int(raw.GetHeight() * k + 0.5));
+bg.sprite = Sprite(bg.image);
+bg.sprite.SetPosition(ox + (sw - bg.image.GetWidth()) / 2, oy + (sh - bg.image.GetHeight()) / 2, -100);
+
+// department logo
+logo.image = load("logo.png", LOGO_SCALE * s);
+logo.sprite = Sprite(logo.image);
+logo.x = ox + (sw - logo.image.GetWidth()) / 2;
+logo.sprite.SetPosition(logo.x, oy + LOGO_Y * s, 5);
+
+// characters (layers cut from one sticker, same canvas)
+for (i = 0; i < PARTS; i++) {
+    ch[i].image = load("chibi" + i + ".png", SPRITE_SCALE * s);
+    ch[i].sprite = Sprite(ch[i].image);
+    ch[i].x = ox + (sw - ch[i].image.GetWidth()) / 2;
+    ch[i].y = oy + SPRITE_Y * s;
+    ch[i].sprite.SetPosition(ch[i].x, ch[i].y, 10 + i);
+}
+
+// pixel progress bar
+N = 24;
+pitch = Math.Int(28 * s);
+bx = ox + (sw - pitch * N) / 2;
+by = oy + 900 * s;
+off = load("cell_off.png", s);
+for (i = 0; i < N; i++) {
+    cell[i].on = load("cell" + i + ".png", s);
+    cell[i].sprite = Sprite(off);
+    cell[i].sprite.SetPosition(bx + i * pitch, by, 20);
+    cell[i].lit = 0;
+}
+
+for (i = 0; i < 4; i++) txt[i] = load("load" + i + ".png", s);
+label.sprite = Sprite(txt[0]);
+label.sprite.SetPosition(bx, by + 34 * s, 20);
+label.now = 0;
+if (mode == "shutdown" || mode == "reboot") {
+    bye = load("bye.png", s);
+    label.sprite.SetImage(bye);
+    label.sprite.SetX(ox + (sw - bye.GetWidth()) / 2);
+    for (i = 0; i < N; i++) cell[i].sprite.SetOpacity(0);
+}
+
+progress = 0; shown = 0; tick = 0;
+fun on_progress(t, p) { global.progress = p; }
+Plymouth.SetBootProgressFunction(on_progress);
+
+fun refresh() {
+    global.tick++;
+    // hop one after another
+    for (i = 0; i < PARTS; i++) {
+        h = Math.Sin(tick * 0.13 - i * 0.9);
+        if (h < 0) h = 0;
+        ch[i].sprite.SetY(ch[i].y - Math.Int(h * HOP * s));
+    }
+    if (mode == "shutdown" || mode == "reboot") return;
+    // ease toward real progress, but always keep creeping forward
+    target = progress;
+    creep = 1 - 1 / (1 + tick / 200);
+    if (creep > target) target = creep;
+    if (target > 1) target = 1;
+    if (target > shown) global.shown = shown + (target - shown) * 0.08;
+    lit = Math.Int(shown * N + 0.3);
+    for (i = 0; i < N; i++) {
+        if (i < lit && cell[i].lit == 0) { cell[i].sprite.SetImage(cell[i].on); cell[i].lit = 1; }
+    }
+    d = Math.Int(tick / 20) % 4;
+    if (d != label.now) { label.sprite.SetImage(txt[d]); label.now = d; }
+}
+Plymouth.SetRefreshFunction(refresh);
+
+fun on_quit() {
+    for (i = 0; i < N; i++) cell[i].sprite.SetImage(cell[i].on);
+}
+Plymouth.SetQuitFunction(on_quit);
+
+// text prompts (disk passphrase etc.) and messages
+prompt = Sprite(); entry = Sprite(); msg = Sprite();
+fun center(spr, text, y) {
+    local.im = Image.Text(text, 1, 1, 1);
+    spr.SetImage(im);
+    spr.SetPosition(ox + (sw - im.GetWidth()) / 2, y, 50);
+}
+fun on_password(text, bullets) {
+    stars = "";
+    for (i = 0; i < bullets; i++) stars += "*";
+    center(prompt, text, oy + 330 * s);
+    center(entry, stars + "_", oy + 365 * s);
+}
+Plymouth.SetDisplayPasswordFunction(on_password);
+fun on_question(text, answer) {
+    center(prompt, text, oy + 330 * s);
+    center(entry, answer + "_", oy + 365 * s);
+}
+Plymouth.SetDisplayQuestionFunction(on_question);
+fun on_normal() { prompt.SetImage(Image.Text("", 1, 1, 1)); entry.SetImage(Image.Text("", 1, 1, 1)); }
+Plymouth.SetDisplayNormalFunction(on_normal);
+fun on_message(text) { center(msg, text, oy + 1000 * s); }
+Plymouth.SetMessageFunction(on_message);

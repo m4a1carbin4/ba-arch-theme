@@ -1,0 +1,11 @@
+#!/bin/bash
+# Entry point: creates the private virtualenv on first use, then runs the CLI.
+set -euo pipefail
+cd "$(dirname "$(readlink -f "$0")")"
+if [ ! -x .venv/bin/python ] || [ requirements.txt -nt .venv/.ok ]; then
+  echo ":: preparing .venv (first run only)" >&2
+  python3 -m venv .venv
+  .venv/bin/pip install -q --disable-pip-version-check -r requirements.txt
+  touch .venv/.ok
+fi
+exec .venv/bin/python -m batheme "$@"

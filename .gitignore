@@ -1,0 +1,10 @@
+# artwork is never committed: every user supplies their own files
+/assets/user/*
+!/assets/user/.gitkeep
+/config.json
+/build/
+/.cache/
+/.venv/
+__pycache__/
+*.pyc
+*.zip

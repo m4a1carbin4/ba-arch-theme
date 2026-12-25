@@ -1,0 +1,11 @@
+[SddmGreeterTheme]
+Name=Blue Archive - Game Development Department
+Description=Game Development Department login screen
+Type=sddm-theme
+Version=1.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+Screenshot=background.jpg
+Theme-Id=ba-gamedev
+Theme-API=2.0
+QtVersion=6

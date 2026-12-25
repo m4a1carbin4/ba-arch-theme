@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Blue Archive - Game Development Department
+Description=Game Development Department loading screen
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/ba-gamedev
+ScriptFile=/usr/share/plymouth/themes/ba-gamedev/ba-gamedev.script
